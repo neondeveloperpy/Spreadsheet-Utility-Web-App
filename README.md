@@ -17,6 +17,38 @@ python main.py
 Then open `http://localhost:5001` (FastHTML's default port; use
 `uvicorn main:app --reload` instead if you want auto-reload during development).
 
+## Configuration and build steps
+
+| Setting | Purpose |
+|---|---|
+| `TABULAFLOW_SITE_URL` | Public origin (e.g. `https://yourdomain.com`) used for canonical URLs, `sitemap.xml`, `robots.txt` and structured data. Set it in production. |
+| `SESSION_TTL_SECONDS` | Safety-net expiry for files that are uploaded but never downloaded (default 1800). |
+
+Files are deleted from the server **as soon as a result is downloaded**: the
+original upload and every result generated from it are removed together
+(`DatasetStore.discard_family`). To export another format, upload again.
+
+**Tailwind** is compiled, not loaded from a CDN. After adding or changing
+utility classes in Python files, rebuild the stylesheet:
+
+```bash
+npx tailwindcss@3.4.17 -c tailwind.config.js -i assets/tailwind.input.css -o static/css/tailwind.css --minify
+```
+
+Chart.js is served locally from `static/js/vendor/` and only loads on the
+Visualize tool page.
+
+**SEO:** every page sets its own title, meta description and canonical URL via
+`Layout(...)`. Converter landing pages get their unique copy from
+`app/routes/landing_content.py` (column mappings, common problems, FAQs) plus
+JSON-LD (SoftwareApplication, BreadcrumbList, FAQPage, HowTo). Private pages
+(settings, expired downloads, 404) are `noindex`.
+
+Service tools: marketplace payout converter, bank statement converter, CSV to
+invoice, and order CSV to sales tax by state.
+
+Run the tests with `python -m pytest tests -q`.
+
 ## What changed from the original app
 
 ### A real security fix

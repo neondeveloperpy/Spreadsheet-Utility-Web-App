@@ -37,6 +37,15 @@ class DatasetRecord:
     created_at: float = field(default_factory=time.time)
     # Chain of tool slugs applied so far, purely for UX/telemetry.
     history: tuple[str, ...] = ()
+    download_name: str | None = None
+    # Token of the original upload this record descends from. Every result
+    # generated from one upload shares the same root, so everything derived
+    # from a file can be wiped together once the user has downloaded it.
+    root_token: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.root_token:
+            self.root_token = self.token
 
     def is_expired(self, ttl: int) -> bool:
         return (time.time() - self.created_at) > ttl
@@ -78,6 +87,8 @@ class DatasetStore:
         display_name: str,
         extension: str,
         history: tuple[str, ...] = (),
+        download_name: str | None = None,
+        root_token: str = "",
     ) -> DatasetRecord:
         """Register a file that a tool already wrote inside TEMP_DIR."""
         record = DatasetRecord(
@@ -86,6 +97,8 @@ class DatasetStore:
             display_name=display_name,
             extension=extension,
             history=history,
+            download_name=download_name,
+            root_token=root_token,
         )
         with self._lock:
             self._records[record.token] = record
@@ -120,6 +133,24 @@ class DatasetStore:
         """Explicitly delete a record and its file (e.g. after a failed
         validation immediately following upload)."""
         self._discard(token)
+
+    def discard_family(self, token: str) -> int:
+        """Delete a record plus the original upload and every other result
+        derived from that same upload. Returns the number of records removed.
+
+        Called after a download so neither the user's source file nor any
+        generated output lingers on the server.
+        """
+        with self._lock:
+            record = self._records.get(token)
+            root = record.root_token if record is not None else token
+            family = [
+                t for t, r in self._records.items()
+                if t == token or t == root or r.root_token == root
+            ]
+        for t in family:
+            self._discard(t)
+        return len(family)
 
     def _discard(self, token: str) -> None:
         with self._lock:

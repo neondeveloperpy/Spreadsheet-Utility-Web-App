@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="TabulaFlow">
+  <defs><clipPath id="r"><rect width="500" height="500" rx="84"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="500" height="500" fill="#17019E"/>
+    <rect x="155" y="226" width="30" height="167" fill="#C0C0C0"/>
+    <rect x="249" y="50" width="97" height="373" fill="#C0C0C0"/>
+    <rect x="380" y="85" width="140" height="379" fill="#C0C0C0"/>
+    <polygon points="79,250 155,226 155,393 79,368" fill="#fff"/>
+    <polygon points="173,75 249,50 249,423 173,398" fill="#fff"/>
+    <polygon points="277,118 380,85 380,464 277,431" fill="#fff"/>
+  </g>
+</svg>

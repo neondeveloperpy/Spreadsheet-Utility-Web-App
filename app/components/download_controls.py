@@ -8,6 +8,11 @@ def DownloadControls(token: str, filename: str, tool_href: str | None = None):
         Div(
             H3("Your file is ready", cls="font-semibold text-slate-900"),
             P(f"{filename} — processed and ready to download.", cls="text-sm text-slate-500 mt-1"),
+            P(
+                "Downloading deletes your upload and all generated files from our server. "
+                "Need another format? Download this one first, then upload the file again.",
+                cls="text-xs text-slate-400 mt-1",
+            ),
         ),
         Div(
             LinkButton("⬇ Download File", f"/download/{token}"),

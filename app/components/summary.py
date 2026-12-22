@@ -6,7 +6,7 @@ from app.dataframes.profiling import DatasetProfile
 
 def _stat_card(label, value):
     return Div(
-        P(label, cls="text-xs uppercase tracking-wide text-slate-400"),
+        P(label, cls="text-xs font-semibold text-slate-500"),
         P(value, cls="text-lg font-semibold text-slate-900 mt-0.5"),
         cls="bg-slate-50 rounded-lg px-4 py-3",
     )

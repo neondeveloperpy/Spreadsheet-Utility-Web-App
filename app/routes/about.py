@@ -27,12 +27,14 @@ def register_routes(rt):
                     cls="text-slate-600 mt-4 leading-relaxed",
                 ),
                 P(
-                    "Every uploaded file and every generated result is kept only in a "
-                    "temporary, server-side store and automatically deleted after a "
-                    "short time -- there are no accounts and nothing is retained.",
+                    "Uploaded files and generated results are deleted from the server "
+                    "as soon as you download them (and automatically after a short "
+                    "time if you never do) -- there are no accounts and nothing is retained.",
                     cls="text-slate-600 mt-4 leading-relaxed",
                 ),
                 cls="max-w-2xl",
             ),
             title="About",
+            description="About TabulaFlow: a small toolkit for turning payout CSVs, bank PDFs and order exports into accounting files.",
+            path="/about",
         )

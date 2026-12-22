@@ -26,4 +26,6 @@ def register_routes(rt):
                 cls="max-w-2xl",
             ),
             title="Contact",
+            description="Report a bug, a failing export or a marketplace format you would like TabulaFlow to support.",
+            path="/contact",
         )

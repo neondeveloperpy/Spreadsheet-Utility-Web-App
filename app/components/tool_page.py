@@ -14,8 +14,8 @@ def ToolPage(title, description, *content, icon="🛠️", category=None):
         Div(
             Span(icon, cls="text-3xl"),
             Div(
-                H1(title, cls="text-2xl font-bold text-slate-900"),
-                P(description, cls="text-slate-500 mt-1"),
+                H1(title, cls="text-3xl font-extrabold text-night"),
+                P(description, cls="text-slate-600 mt-1"),
             ),
             cls="flex items-start gap-4 mb-8",
         ),

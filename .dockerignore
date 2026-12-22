@@ -1,0 +1,13 @@
+.git
+.github
+venv
+.venv
+__pycache__
+*.pyc
+data
+.sesskey
+tests
+assets
+tailwind.config.js
+*.md
+.pytest_cache

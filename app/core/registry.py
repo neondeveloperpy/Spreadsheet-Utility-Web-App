@@ -1,23 +1,23 @@
 """
 The Tool Registry.
 
-Every spreadsheet operation in TabulaFlow is a `BaseTool` subclass
-registered here. The dynamic routes in `app.routes.tools` know nothing
-about individual tools -- they only call into this interface, which is
-what lets adding a new tool be a matter of writing one small file instead
-of copy-pasting a whole route module (as the previous version of this app
-did nine times over).
+Every operation in TabulaFlow is a `BaseTool` subclass registered here via
+`@tool`. Standard spreadsheet utilities override `process(df, form)`.
+Document/accounting services follow the `parse -> normalize -> export`
+pipeline (with optional reconciliation validation before download).
 """
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Callable, Optional
+from abc import ABC
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Optional
 
 import pandas as pd
 
 from app.core.exceptions import ToolProcessingError
 from app.core.session_store import DatasetRecord
+from app.dataframes.io import load_dataframe
 
 
 @dataclass
@@ -26,16 +26,45 @@ class ToolContext:
     token: str
     record: DatasetRecord
     df: pd.DataFrame
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ReconciliationCheck:
+    """One line in a pre-download validation / reconciliation report."""
+    label: str
+    passed: bool
+    expected: str
+    actual: str
+    difference: str = "0.00"
+    severity: str = "pass"  # "pass" | "warn" | "fail"
+    note: str = ""
+
+
+@dataclass
+class ReconciliationReport:
+    """Full validation report shown before offering downloads."""
+    passed: bool
+    summary: str
+    checks: list[ReconciliationCheck] = field(default_factory=list)
+    metrics: dict[str, str] = field(default_factory=dict)
+    allow_download: bool = True
+
+
+@dataclass
+class ExportResult:
+    """Result returned by a service tool's `export` step."""
+    output_path: Path
+    output_extension: str
+    download_filename: str
+    preview_df: pd.DataFrame
+    reconciliation: Optional[ReconciliationReport] = None
+    toast_message: str = "Done! Your file is ready to download."
+    extra_summary: dict[str, Any] = field(default_factory=dict)
 
 
 class BaseTool(ABC):
-    """Base class for every TabulaFlow tool.
-
-    Subclasses must set the metadata class attributes and implement
-    `process`. `render_controls` is optional -- tools that need no extra
-    input (e.g. "Remove Duplicates") can skip it entirely and the
-    workspace will render a plain "Apply" button.
-    """
+    """Base class for every TabulaFlow tool."""
 
     slug: str
     title: str
@@ -45,33 +74,53 @@ class BaseTool(ABC):
     accept: str = ".csv,.xlsx,.xls,.tsv"
     apply_button_label: str = "Apply"
 
-    # Set to an extension like ".xlsx" for tools that always convert to a
-    # fixed output format (e.g. CSV -> Excel). Otherwise the input's
-    # extension is preserved.
     forced_output_extension: Optional[str] = None
-
-    # Analysis-only tools (e.g. Visualize) don't produce a downloadable
-    # dataset -- they render a result view instead. See `render_analysis`.
     produces_dataset: bool = True
+    # Service tools implement parse -> normalize -> export with custom
+    # reconciliation/export formats (e.g. QBO CSV, Xero CSV, ZIP of PDFs).
+    is_service_tool: bool = False
+
+    def parse(self, record: DatasetRecord, form: dict | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
+        """Parse raw uploaded file into a raw DataFrame plus metadata."""
+        df = load_dataframe(record.path, record.extension)
+        return df, {}
+
+    def normalize(
+        self,
+        df: pd.DataFrame,
+        form: dict | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> tuple[pd.DataFrame, dict[str, Any]]:
+        """Normalize parsed DataFrame into the tool's working schema."""
+        return df, dict(metadata or {})
+
+    def export(
+        self,
+        df: pd.DataFrame,
+        form: dict,
+        out_path: Path,
+        ctx: ToolContext,
+    ) -> ExportResult:
+        """Export normalized data to `out_path` and return an ExportResult."""
+        raise NotImplementedError
 
     def render_controls(self, ctx: ToolContext):
         """Return extra FastHTML form fields for the apply form, or None."""
         return None
 
+    def render_reconciliation(self, ctx: ToolContext, form: dict | None = None):
+        """Optional live validation card rendered inside the workspace."""
+        return None
+
     def process(self, df: pd.DataFrame, form: dict) -> pd.DataFrame:
-        """Perform the transformation. Implementations should raise
-        `ToolProcessingError` (with a friendly message) on invalid input
-        rather than letting a raw exception escape.
-        """
+        """Perform a standard DataFrame transformation."""
         raise NotImplementedError
 
     def render_analysis(self, ctx: ToolContext, form: dict):
-        """For `produces_dataset = False` tools: render the result view
-        (e.g. a chart) instead of a transformed dataframe.
-        """
+        """For `produces_dataset = False` tools: render the result view."""
         raise NotImplementedError
 
-    def output_extension(self, ctx: ToolContext) -> str:
+    def output_extension(self, ctx: ToolContext, form: dict | None = None) -> str:
         return self.forced_output_extension or ctx.record.extension
 
     @property
@@ -101,15 +150,15 @@ class ToolRegistry:
 
     def categories(self) -> list[str]:
         seen: list[str] = []
-        for tool in self._tools.values():
-            if tool.category not in seen:
-                seen.append(tool.category)
+        for t in self._tools.values():
+            if t.category not in seen:
+                seen.append(t.category)
         return seen
 
     def by_category(self) -> dict[str, list[BaseTool]]:
         grouped: dict[str, list[BaseTool]] = {}
-        for tool in self._tools.values():
-            grouped.setdefault(tool.category, []).append(tool)
+        for t in self._tools.values():
+            grouped.setdefault(t.category, []).append(t)
         return grouped
 
 
@@ -117,14 +166,7 @@ registry = ToolRegistry()
 
 
 def tool(cls: Callable[[], BaseTool]):
-    """Class decorator: instantiate and register a BaseTool subclass.
-
-    Usage:
-        @tool
-        class RemoveDuplicatesTool(BaseTool):
-            slug = "remove-duplicates"
-            ...
-    """
+    """Class decorator: instantiate and register a BaseTool subclass."""
     instance = cls()
     registry.register(instance)
     return cls

@@ -14,7 +14,10 @@ def register_routes(rt):
             Div(
                 H1("Privacy", cls="text-3xl font-bold text-slate-900"),
                 Ul(
-                    Li(f"Uploaded files and generated results are kept for up to {_MINUTES} minutes, then automatically deleted."),
+                    Li("Your uploaded file and every file generated from it are deleted from the server as soon as you download a result."),
+                    Li(f"If you upload a file but never download a result, it is deleted automatically after {_MINUTES} minutes."),
+                    Li("While a file exists it is stored temporarily on the server's disk under a random name so it can be processed; it is never copied elsewhere."),
+                    Li("Chart-of-accounts and invoice branding settings stay in your own browser (or a JSON file you download). They are not stored on the server."),
                     Li("There are no user accounts, and no file content is logged."),
                     Li("Each uploaded/generated file is tracked by a random, single-use token -- never a predictable or user-supplied path."),
                     Li("A lightweight rate limit tracks request counts per IP in memory only, to reduce abuse; it is not persisted."),
@@ -24,4 +27,6 @@ def register_routes(rt):
                 cls="max-w-2xl",
             ),
             title="Privacy",
+            description="How TabulaFlow handles your files: no accounts, no file contents logged, and uploads plus results deleted as soon as you download.",
+            path="/privacy",
         )

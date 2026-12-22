@@ -8,22 +8,26 @@ or, for development with auto-reload:
 """
 from fasthtml.common import *
 
+from app import config
 from app.core.cleanup import start_cleanup_thread
 from app.routes.not_found import not_found_handler
 
 # Importing this registers every tool with the ToolRegistry as a side effect.
 import app.tools  # noqa: F401
 
-from app.routes import about, contact, home, privacy, tools as tools_routes
+from app.routes import about, contact, discovery, home, landing, privacy, settings, tools as tools_routes
 
 app, rt = fast_app(
     pico=False,
     default_hdrs=True,
+    canonical=False,  # canonical tags are set per page in Layout (no query strings)
     hdrs=(
-        Script(src="https://cdn.tailwindcss.com"),
-        Script(src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"),
-        Link(rel="stylesheet", href="/static/css/app.css"),
-        Script(src="/static/js/app.js", defer=True),
+        Link(rel="icon", type="image/svg+xml", href="/static/img/logo.svg"),
+        Link(rel="preload", href="/static/fonts/bricolage-grotesque-latin.woff2", **{"as": "font"}, type="font/woff2", crossorigin=""),
+        # Compiled Tailwind build (see tailwind.config.js) -- no runtime CDN script.
+        Link(rel="stylesheet", href=f"/static/css/tailwind.css?v={config.APP_VERSION}"),
+        Link(rel="stylesheet", href=f"/static/css/app.css?v={config.APP_VERSION}"),
+        Script(src=f"/static/js/app.js?v={config.APP_VERSION}", defer=True),
         Meta(name="viewport", content="width=device-width, initial-scale=1"),
     ),
     exception_handlers={404: not_found_handler},
@@ -31,9 +35,12 @@ app, rt = fast_app(
 
 home.register_routes(rt)
 tools_routes.register_routes(rt)
+landing.register_routes(rt)
+settings.register_routes(rt)
 about.register_routes(rt)
 contact.register_routes(rt)
 privacy.register_routes(rt)
+discovery.register_routes(rt, app)
 
 # Background janitor: purges expired uploads/results from the temp store.
 start_cleanup_thread()

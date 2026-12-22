@@ -7,6 +7,10 @@ only needs to `import app.tools` once at startup for every `/tool/{slug}`
 route to become available.
 """
 from app.tools import (  # noqa: F401
+    marketplace_payout,
+    csv_to_invoice,
+    bank_statement,
+    sales_tax_summary,
     csv_to_excel,
     excel_to_csv,
     csv_to_json,

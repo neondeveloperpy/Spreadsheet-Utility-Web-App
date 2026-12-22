@@ -35,7 +35,18 @@ TEMP_DIR = DATA_DIR / "temp"
 
 APP_NAME = "TabulaFlow"
 APP_TAGLINE = "Clean, transform, and understand spreadsheets in your browser."
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
+
+# Public origin used for canonical URLs, the sitemap, and structured data.
+# Set TABULAFLOW_SITE_URL=https://your-domain.com in production.
+SITE_URL = os.environ.get("TABULAFLOW_SITE_URL", "http://localhost:5001").rstrip("/")
+# Beta/staging switch: TABULAFLOW_NOINDEX=1 tells every search engine to stay
+# away (robots.txt disallows everything and every page gets a noindex tag).
+NOINDEX = os.environ.get("TABULAFLOW_NOINDEX", "").strip().lower() in {"1", "true", "yes", "on"}
+DEFAULT_DESCRIPTION = (
+    "Convert marketplace payout CSVs, bank statement PDFs and order exports into "
+    "QuickBooks and Xero files, with a reconciliation check before you download."
+)
 
 DEBUG = _env_bool("DEBUG", False)
 
@@ -44,11 +55,12 @@ MAX_UPLOAD_SIZE = _env_int("MAX_UPLOAD_SIZE", 25 * 1024 * 1024)  # 25 MB
 MAX_ROWS = _env_int("MAX_ROWS", 250_000)
 MAX_COLUMNS = _env_int("MAX_COLUMNS", 500)
 
-ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".tsv", ".json"}
+ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".tsv", ".json", ".pdf"}
 
-# How long an uploaded/generated dataset is kept on disk before the
-# background janitor deletes it, in seconds.
-SESSION_TTL_SECONDS = _env_int("SESSION_TTL_SECONDS", 60 * 60)  # 1 hour
+# Files are deleted right after they are downloaded. This TTL is only the
+# safety net for files that are uploaded but never downloaded: the background
+# janitor deletes those after this many seconds.
+SESSION_TTL_SECONDS = _env_int("SESSION_TTL_SECONDS", 30 * 60)  # 30 minutes
 CLEANUP_INTERVAL_SECONDS = _env_int("CLEANUP_INTERVAL_SECONDS", 5 * 60)
 
 # --- Rate limiting -------------------------------------------------------

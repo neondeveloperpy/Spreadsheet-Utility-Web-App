@@ -1,57 +1,220 @@
 /* ---------------------------------------------------------------------
-   TabulaFlow custom styles.
-   Tailwind (via CDN) handles almost everything; this file only covers
-   form-control resets, the htmx loading-indicator states, the upload
-   dropzone, and the toast notifications.
+   TabulaFlow visual identity: "extruded blocks".
+   The logo is three white bars with a grey side face on deep indigo. The
+   whole interface borrows that: white faces, indigo outlines, a hard grey
+   side face, and keys that press down. Tailwind (tailwind.css) handles
+   layout; this file holds the identity, form controls, the dropdown nav,
+   the home hero animation and the htmx states.
    ------------------------------------------------------------------- */
 
-body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #0f172a;
-  background-color: #f8fafc;
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/static/fonts/bricolage-grotesque-latin.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.nav-link {
-  transition: color 150ms ease;
+:root {
+  --ink: #17019e;
+  --night: #0e0066;
+  --side: #c4c4d6;       /* side face on indigo (matches the logo) */
+  --side-paper: #a9a8d0; /* side face on light surfaces */
+  --marker: #ffd93d;
+  --marker-dark: #b8960a;
+  --paper: #f4f3fd;
+  --grid: #e9e7f8;
 }
-.nav-link:hover {
-  color: #0f172a;
+
+body {
+  font-family: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #14123a;
+  background-color: var(--paper);
+  /* ledger paper */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; box-shadow: 0 0 0 5px var(--ink); }
+
+/* --- Keys (buttons) ----------------------------------------------------- */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transform: translateY(0);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.key:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--night); }
+.key:disabled { opacity: 0.6; cursor: not-allowed; }
+.key-primary { background: var(--ink); color: #fff; box-shadow: 0 4px 0 0 var(--night); }
+.key-primary:hover { background: #2d12b8; }
+.key-secondary { background: #fff; color: var(--ink); box-shadow: 0 4px 0 0 var(--side-paper); }
+.key-secondary:hover { background: #f0eeff; }
+.key-marker { background: var(--marker); color: var(--night); border-color: var(--night); box-shadow: 0 4px 0 0 var(--marker-dark); }
+.key-marker:hover { background: #ffe26b; }
+.key-ghost { background: transparent; color: #fff; border-color: #fff; box-shadow: 0 4px 0 0 rgba(255,255,255,.25); }
+.key-ghost:hover { background: rgba(255,255,255,.1); }
+
+/* --- Blocks: the extruded card ----------------------------------------- */
+.block-face {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 0 var(--side-paper);
+}
+a.block-face:hover { box-shadow: 6px 6px 0 0 var(--ink); }
+a.block-face:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 0 var(--ink); }
 
 .badge-pill {
   display: inline-flex;
   align-items: center;
   padding: 0.25rem 0.75rem;
+  border: 2px solid var(--ink);
   border-radius: 9999px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-size: 0.75rem;
+  background: var(--marker);
+  color: var(--night);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transform: rotate(-1.5deg);
+}
+
+/* --- Header ------------------------------------------------------------- */
+.nav-link, .nav-trigger {
+  font: inherit;
   font-weight: 600;
+  color: #3a3680;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0.1rem;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.nav-link:hover, .nav-trigger:hover, .dd:focus-within .nav-trigger, .dd:hover .nav-trigger {
+  color: var(--ink);
+  border-bottom-color: var(--marker);
+}
+.dd { position: relative; }
+.dd-panel { display: none; position: absolute; left: -1rem; top: 100%; padding-top: 0.6rem; z-index: 60; }
+.dd:hover > .dd-panel, .dd:focus-within > .dd-panel { display: block; }
+.dd-box {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 0 var(--side-paper);
+  padding: 0.75rem;
+  min-width: 15rem;
+}
+.dd-panel .dd-box a { display: block; padding: 0.4rem 0.6rem; border-radius: 4px; font-size: 0.875rem; font-weight: 600; color: #26226b; text-decoration: none; white-space: nowrap; }
+.dd-panel .dd-box a:hover { background: var(--marker); color: var(--night); }
+.dd-cols { columns: 2; column-gap: 0.5rem; min-width: 26rem; }
+.dd-all { display: block; margin-top: 0.4rem; border-top: 2px solid #e2dfff; padding-top: 0.5rem; }
+.mobile-menu summary { list-style: none; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+
+/* --- Home hero ---------------------------------------------------------- */
+.hero-band {
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #fff;
+  border-bottom: 4px solid var(--night);
+}
+.stage { position: relative; width: 100%; max-width: 30rem; margin-inline: auto; }
+.stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.stage .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 700ms cubic-bezier(.2,.9,.3,1.2) both; }
+.stage .b1 { animation-delay: 150ms; }
+.stage .b2 { animation-delay: 300ms; }
+.stage .b3 { animation-delay: 450ms; }
+.tag {
+  position: absolute;
+  background: #fff;
+  color: var(--night);
+  border: 2px solid var(--night);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 0 var(--side);
+  padding: 0.35rem 0.6rem;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  animation: pop 400ms cubic-bezier(.2,.9,.3,1.4) both;
+}
+.tag small { display: block; font-weight: 600; font-size: 0.6875rem; color: #5a56a0; margin-bottom: 0.15rem; }
+.tag-net { background: var(--marker); box-shadow: 4px 4px 0 0 var(--marker-dark); }
+.t1 { animation-delay: 1000ms; } .t2 { animation-delay: 1150ms; } .t3 { animation-delay: 1300ms; } .t4 { animation-delay: 1500ms; }
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6) rotate(var(--r, 0deg)); } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+.tag { transform: rotate(var(--r, 0deg)); }
+.chip {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 2px solid rgba(255,255,255,.55);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+.chip:hover { background: var(--marker); border-color: var(--marker); color: var(--night); }
+.step-num {
+  flex: none;
+  width: 2.75rem; height: 2.75rem;
+  display: grid; place-items: center;
+  background: var(--marker);
+  color: var(--night);
+  border: 2px solid var(--night);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 0 var(--marker-dark);
+  font-weight: 800; font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .bar, .tag { animation: none; }
+  .key, a.block-face { transition: none; }
 }
 
 /* --- Form controls ----------------------------------------------------- */
 .form-input,
 .form-select {
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
+  border: 2px solid #c5c2e4;
+  border-radius: 6px;
   padding: 0.55rem 0.75rem;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: #14123a;
   background-color: #fff;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease;
 }
 .form-input:focus,
 .form-select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 0 var(--side-paper);
 }
 .form-checkbox {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 0.25rem;
-  border: 1px solid #cbd5e1;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  accent-color: var(--ink);
 }
 
 /* --- htmx loading indicators -------------------------------------------
@@ -60,57 +223,38 @@ body {
    toggle button label vs. spinner, and to show/hide standalone
    indicators (e.g. the upload dropzone's "Uploading…" line).
    ------------------------------------------------------------------- */
-.htmx-indicator {
-  display: none;
-  opacity: 1 !important; /* override htmx's default opacity-based indicator CSS */
-}
-form.htmx-request .btn-label {
-  display: none;
-}
-form.htmx-request .btn-loading.htmx-indicator {
-  display: inline-flex;
-}
-#upload-dropzone-form.htmx-request #upload-indicator.htmx-indicator {
-  display: flex;
-}
+.htmx-indicator { display: none; opacity: 1 !important; }
+form.htmx-request .btn-label { display: none; }
+form.htmx-request .btn-loading.htmx-indicator { display: inline-flex; }
+#upload-dropzone-form.htmx-request #upload-indicator.htmx-indicator { display: flex; }
 
 .spinner {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.25rem; height: 1.25rem;
   border-radius: 9999px;
-  border: 2px solid rgba(37, 99, 235, 0.25);
-  border-top-color: #2563eb;
+  border: 3px solid rgba(23, 1, 158, 0.2);
+  border-top-color: var(--ink);
   animation: spin 700ms linear infinite;
 }
-.spinner-sm {
-  width: 1rem;
-  height: 1rem;
-  border-width: 2px;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+.key-primary .spinner, .key-primary .btn-loading { color: #fff; }
+.spinner-sm { width: 1rem; height: 1rem; border-width: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* --- Upload dropzone ---------------------------------------------------- */
 .dropzone {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem 1.5rem;
-  border: 2px dashed #cbd5e1;
-  border-radius: 1rem;
+  padding: 2.75rem 1.5rem;
+  border: 3px dashed var(--ink);
+  border-radius: 6px;
   background-color: #fff;
+  box-shadow: 6px 6px 0 0 var(--side-paper);
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: background-color 150ms ease;
 }
-.dropzone:hover {
-  border-color: #93c5fd;
-  background-color: #f8fafc;
-}
-.dropzone.dropzone-active {
-  border-color: #2563eb;
-  background-color: #eff6ff;
-}
+.dropzone:hover { background-color: #f6f4ff; }
+.dropzone.dropzone-active { background-color: var(--marker); border-style: solid; }
+.dropzone-bars { width: 3.25rem; height: 3.25rem; }
 
 /* --- Toasts -------------------------------------------------------------- */
 .toast {
@@ -118,33 +262,36 @@ form.htmx-request .btn-loading.htmx-indicator {
   align-items: flex-start;
   gap: 0.6rem;
   padding: 0.85rem 1rem;
-  border-radius: 0.75rem;
+  border: 2px solid var(--night);
+  border-radius: 6px;
   font-size: 0.875rem;
-  font-weight: 500;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  font-weight: 600;
+  box-shadow: 4px 4px 0 0 var(--side);
   animation: toast-in 200ms ease-out;
-  background: #0f172a;
+  background: var(--night);
   color: #fff;
 }
-.toast.toast-success { background: #065f46; }
-.toast.toast-error { background: #7f1d1d; }
-.toast-close {
-  margin-left: auto;
-  cursor: pointer;
-  opacity: 0.7;
-}
+.toast.toast-success { background: #0a6b4b; border-color: #064d36; }
+.toast.toast-error { background: #8c1d1d; border-color: #5f1212; }
+.toast-close { margin-left: auto; cursor: pointer; opacity: 0.7; }
 .toast-close:hover { opacity: 1; }
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes toast-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-8px); }
-}
-.toast.toast-leaving {
-  animation: toast-out 150ms ease-in forwards;
-}
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-8px); } }
+.toast.toast-leaving { animation: toast-out 150ms ease-in forwards; }
 
 table { border-collapse: collapse; }
+
+/* --- Footer ------------------------------------------------------------- */
+.site-footer { background: var(--ink); color: #d9d4ff; border-top: 4px solid var(--night); }
+.site-footer a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.875rem; }
+.site-footer a:hover { color: var(--marker); }
+
+.key-danger { background: #fff1f1; color: #8c1d1d; border-color: #8c1d1d; box-shadow: 0 4px 0 0 #e8b4b4; }
+.key-danger:hover { background: #ffe0e0; }
+
+/* --- Brand overrides for common Tailwind utilities ----------------------- */
+.text-slate-900 { color: var(--night); }
+.bg-slate-900 { background-color: var(--night); }
+.mobile-menu details > summary { display: block; position: relative; }
+.mobile-menu details > summary::after { content: "▾"; position: absolute; right: 1rem; top: 0.7rem; font-size: 0.75rem; }
+.mobile-menu details[open] > summary::after { content: "▴"; }

@@ -2,18 +2,29 @@ from fasthtml.common import *
 
 from app import config
 
+_LINKS = [
+    ("Converters", "/templates"),
+    ("Free tools", "/tools"),
+    ("Settings", "/settings"),
+    ("About", "/about"),
+    ("Contact", "/contact"),
+    ("Privacy", "/privacy"),
+]
+
 
 def SiteFooter():
     return Footer(
         Div(
-            P(f"© 2026 {config.APP_NAME}", cls="font-medium text-slate-700"),
-            P(config.APP_TAGLINE, cls="text-slate-500"),
-            P(
-                "Files are processed in memory and automatically deleted "
-                "after a short time. Nothing is stored permanently.",
-                cls="text-slate-400 text-xs mt-2 max-w-md mx-auto",
+            Div(
+                Img(src="/static/img/logo.svg", alt="", width="30", height="30", cls="block"),
+                Div(
+                    P(config.APP_NAME, cls="font-extrabold text-white leading-tight"),
+                    P("Deleted when you download. No accounts.", cls="text-sm"),
+                ),
+                cls="flex items-center gap-3",
             ),
-            cls="max-w-6xl mx-auto py-10 text-center text-sm space-y-1",
+            Nav(*[A(label, href=href) for label, href in _LINKS], cls="flex flex-wrap gap-x-6 gap-y-2", aria_label="Footer"),
+            cls="max-w-6xl mx-auto px-6 py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5",
         ),
-        cls="border-t border-slate-200 mt-24",
+        cls="site-footer mt-20",
     )

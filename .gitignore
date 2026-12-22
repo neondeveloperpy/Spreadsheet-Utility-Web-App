@@ -6,3 +6,5 @@ data/
 .sesskey
 *.egg-info/
 .DS_Store
+.pytest_cache/
+node_modules/
